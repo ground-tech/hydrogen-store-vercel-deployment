@@ -1,5 +1,6 @@
 import {Image} from '@shopify/hydrogen';
 
+
 /**
  * @param {{
  *   image: ProductVariantFragment['image'];
@@ -13,10 +14,11 @@ export function ProductImage({image}) {
     <div className="product-image">
       <Image
         alt={image.altText || 'Product Image'}
-        aspectRatio="1/1"
+        aspectRatio="4/5"
         data={image}
         key={image.id}
         sizes="(min-width: 45em) 50vw, 100vw"
+        className='fade-in w-full'
       />
     </div>
   );

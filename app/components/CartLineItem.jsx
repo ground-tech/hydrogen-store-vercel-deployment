@@ -3,6 +3,7 @@ import {useVariantUrl} from '~/lib/variants';
 import {Link} from 'react-router';
 import {ProductPrice} from './ProductPrice';
 import {useAside} from './Aside';
+import { MdOutlineDelete } from "react-icons/md";
 
 /**
  * A single line item in the cart. It displays the product image, title, price.
@@ -19,11 +20,11 @@ export function CartLineItem({layout, line}) {
   const {close} = useAside();
 
   return (
-    <li key={id} className="cart-line">
+    <li key={id} className="flex gap-4 border-t pt-5 first:border-none first:pt-0 ">
       {image && (
         <Image
           alt={title}
-          aspectRatio="1/1"
+          aspectRatio="4/5"
           data={image}
           height={100}
           loading="lazy"
@@ -31,7 +32,7 @@ export function CartLineItem({layout, line}) {
         />
       )}
 
-      <div>
+      <div className='flex flex-col gap-0.5'>
         <Link
           prefetch="intent"
           to={lineItemUrl}
@@ -41,11 +42,11 @@ export function CartLineItem({layout, line}) {
             }
           }}
         >
-          <p>
-            <strong>{product.title}</strong>
+          <p className='text-xm font-ppbold'>
+            {product.title}
           </p>
         </Link>
-        <ProductPrice price={line?.cost?.totalAmount} />
+       
         <ul>
           {selectedOptions.map((option) => (
             <li key={option.name}>
@@ -57,6 +58,7 @@ export function CartLineItem({layout, line}) {
         </ul>
         <CartLineQuantity line={line} />
       </div>
+       <ProductPrice price={line?.cost?.totalAmount}  className="text-sm"/>
     </li>
   );
 }
@@ -74,32 +76,47 @@ function CartLineQuantity({line}) {
   const nextQuantity = Number((quantity + 1).toFixed(0));
 
   return (
-    <div className="cart-line-quantity">
-      <small>Quantity: {quantity} &nbsp;&nbsp;</small>
-      <CartLineUpdateButton lines={[{id: lineId, quantity: prevQuantity}]}>
-        <button
-          aria-label="Decrease quantity"
-          disabled={quantity <= 1 || !!isOptimistic}
-          name="decrease-quantity"
-          value={prevQuantity}
-        >
-          <span>&#8722; </span>
-        </button>
-      </CartLineUpdateButton>
-      &nbsp;
-      <CartLineUpdateButton lines={[{id: lineId, quantity: nextQuantity}]}>
-        <button
-          aria-label="Increase quantity"
-          name="increase-quantity"
-          value={nextQuantity}
-          disabled={!!isOptimistic}
-        >
-          <span>&#43;</span>
-        </button>
-      </CartLineUpdateButton>
-      &nbsp;
-      <CartLineRemoveButton lineIds={[lineId]} disabled={!!isOptimistic} />
-    </div>
+    <div className="flex items-center gap-3">
+  {/* Quantity box */}
+  <div className="flex items-center border rounded-md px-3 py-1">
+    <CartLineUpdateButton lines={[{id: lineId, quantity: prevQuantity}]}>
+      <button
+        aria-label="Decrease quantity"
+        disabled={quantity <= 1 || !!isOptimistic}
+        name="decrease-quantity"
+        value={prevQuantity}
+        className="px-2 text-lg"
+      >
+        &minus;
+      </button>
+    </CartLineUpdateButton>
+
+    <span className="px-3 text-base">{quantity}</span>
+
+    <CartLineUpdateButton lines={[{id: lineId, quantity: nextQuantity}]}>
+      <button
+        aria-label="Increase quantity"
+        name="increase-quantity"
+        value={nextQuantity}
+        disabled={!!isOptimistic}
+        className="px-2 text-lg"
+      >
+        +
+      </button>
+    </CartLineUpdateButton>
+  </div>
+
+  {/* Delete button */}
+  <CartLineRemoveButton lineIds={[lineId]} disabled={!!isOptimistic}>
+    <button
+      aria-label="Remove item"
+      className="border rounded-md p-2 hover:bg-gray-100"
+    >
+      🗑
+    </button>
+  </CartLineRemoveButton>
+</div>
+
   );
 }
 
@@ -121,7 +138,7 @@ function CartLineRemoveButton({lineIds, disabled}) {
       inputs={{lineIds}}
     >
       <button disabled={disabled} type="submit">
-        Remove
+        <MdOutlineDelete />
       </button>
     </CartForm>
   );

@@ -63,6 +63,7 @@ export default function Collection() {
       <PaginatedResourceSection
         connection={products}
         resourcesClassName="products-grid"
+         wrapperClassName="flex-col gap-5"
       >
         {({node: product, index}) => (
           <ProductItem

@@ -2,13 +2,14 @@ import {Await, Link} from 'react-router';
 import {Suspense, useId} from 'react';
 import {Aside} from '~/components/Aside';
 import {Footer} from '~/components/Footer';
-import {Header, HeaderMenu} from '~/components/Header';
-import {CartMain} from '~/components/CartMain';
+import {Header} from '~/components/Header';
 import {
   SEARCH_ENDPOINT,
   SearchFormPredictive,
 } from '~/components/SearchFormPredictive';
 import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
+import { MobileDrawer } from './MobileDrawer';
+import { CartDrawer } from './cartDrawer';
 
 /**
  * @param {PageLayoutProps}
@@ -25,7 +26,11 @@ export function PageLayout({
     <Aside.Provider>
       <CartAside cart={cart} />
       <SearchAside />
-      <MobileMenuAside header={header} publicStoreDomain={publicStoreDomain} />
+     <MobileDrawer
+  menu={header.menu}
+  primaryDomainUrl={header.shop.primaryDomain.url}
+  publicStoreDomain={publicStoreDomain}
+/>
       {header && (
         <Header
           header={header}
@@ -53,7 +58,7 @@ function CartAside({cart}) {
       <Suspense fallback={<p>Loading cart ...</p>}>
         <Await resolve={cart}>
           {(cart) => {
-            return <CartMain cart={cart} layout="aside" />;
+            return <CartDrawer cart={cart} layout="aside" />;
           }}
         </Await>
       </Suspense>
@@ -78,6 +83,9 @@ function SearchAside() {
                 ref={inputRef}
                 type="search"
                 list={queriesDatalistId}
+                className='w-full pl-10 pr-4 py-4  rounded-full bg-gray-100 text-gray-700
+                 placeholder-gray-400 focus:outline-none focus:ring-2
+                 focus:ring-gray-50 focus:border-transparent transition'
               />
               &nbsp;
               <button onClick={goToSearch}>Search</button>
@@ -149,21 +157,7 @@ function SearchAside() {
  *   publicStoreDomain: PageLayoutProps['publicStoreDomain'];
  * }}
  */
-function MobileMenuAside({header, publicStoreDomain}) {
-  return (
-    header.menu &&
-    header.shop.primaryDomain?.url && (
-      <Aside type="mobile" heading="MENU">
-        <HeaderMenu
-          menu={header.menu}
-          viewport="mobile"
-          primaryDomainUrl={header.shop.primaryDomain.url}
-          publicStoreDomain={publicStoreDomain}
-        />
-      </Aside>
-    )
-  );
-}
+
 
 /**
  * @typedef {Object} PageLayoutProps

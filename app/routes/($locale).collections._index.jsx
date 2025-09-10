@@ -50,11 +50,15 @@ export default function Collections() {
   const {collections} = useLoaderData();
 
   return (
+      <div className='section-px pt-10'>
     <div className="collections">
-      <h1>Collections</h1>
+    <div className='flex flex-col gap-2.5 mb-10 items-center'>
+      <h1 className='text-3xl font-pprg'>Collections</h1>
+      </div>
       <PaginatedResourceSection
         connection={collections}
-        resourcesClassName="collections-grid"
+        resourcesClassName="collections-grid grid grid-cols-2 md:grid-cols-4 gap-5 mb-10"
+         wrapperClassName="flex-col gap-5"
       >
         {({node: collection, index}) => (
           <CollectionItem
@@ -64,6 +68,7 @@ export default function Collections() {
           />
         )}
       </PaginatedResourceSection>
+    </div>
     </div>
   );
 }
@@ -85,7 +90,7 @@ function CollectionItem({collection, index}) {
       {collection?.image && (
         <Image
           alt={collection.image.altText || collection.title}
-          aspectRatio="1/1"
+          aspectRatio="4/5"
           data={collection.image}
           loading={index < 3 ? 'eager' : undefined}
           sizes="(min-width: 45em) 400px, 100vw"

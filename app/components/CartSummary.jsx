@@ -6,7 +6,7 @@ import {useRef} from 'react';
  */
 export function CartSummary({cart, layout}) {
   const className =
-    layout === 'page' ? 'cart-summary-page' : 'cart-summary-aside';
+    layout === 'page' ? 'cart-summary-page' : 'cart-summary-aside border-t';
 
   return (
     <div aria-labelledby="cart-summary" className={className}>

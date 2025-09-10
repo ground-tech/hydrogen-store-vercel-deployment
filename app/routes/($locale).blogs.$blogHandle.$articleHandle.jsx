@@ -85,20 +85,36 @@ export default function Article() {
 
   return (
     <div className="article">
-      <h1>
-        {title}
+    <section className='relative overflow-hidden'>
+       {image && <Image data={image} sizes="90vw" loading="eager" aspectRatio='16/9'/>}
+    </section>
+     
+
+       <div className='section-px bg-[#3c443f] text-white py-39 '>
+        <div className='max-w-3xl m-auto'>
+          <h1 className='font-ppbold text-5xl'> {title}  </h1>
+       
         <div>
           <time dateTime={article.publishedAt}>{publishedDate}</time> &middot;{' '}
           <address>{author?.name}</address>
         </div>
-      </h1>
-
-      {image && <Image data={image} sizes="90vw" loading="eager" />}
-      <div
+     
+       </div>
+     
+        </div>
+        <section className='relative'>
+          <div className='section-px'>
+            <div className='max-w-2xl m-auto py-10'>
+               <div
         dangerouslySetInnerHTML={{__html: contentHtml}}
         className="article"
       />
+            </div>
+          </div>
+        </section>
     </div>
+    
+    
   );
 }
 

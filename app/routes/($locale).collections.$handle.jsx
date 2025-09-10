@@ -3,7 +3,7 @@ import {useLoaderData} from 'react-router';
 import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
-import {ProductItem} from '~/components/ProductItem';
+import {ProductItem} from '~/components/ProductItemSlider';
 
 /**
  * @type {MetaFunction<typeof loader>}
@@ -77,12 +77,16 @@ export default function Collection() {
   const {collection} = useLoaderData();
 
   return (
-    <div className="collection">
-      <h1>{collection.title}</h1>
+    <div className='section-px pt-10'>
+    <div className="collection ">
+    <div className='flex flex-col gap-2.5 items-center'>
+      <h1 className='text-3xl font-pprg'>{collection.title}</h1>
       <p className="collection-description">{collection.description}</p>
+      </div>
       <PaginatedResourceSection
         connection={collection.products}
-        resourcesClassName="products-grid"
+        resourcesClassName="products-grid grid grid-cols-2 md:grid-cols-4 gap-5 mb-10 "
+        wrapperClassName="flex-col gap-5"
       >
         {({node: product, index}) => (
           <ProductItem
@@ -101,6 +105,7 @@ export default function Collection() {
         }}
       />
     </div>
+    </div>
   );
 }
 
@@ -110,25 +115,54 @@ const PRODUCT_ITEM_FRAGMENT = `#graphql
     currencyCode
   }
   fragment ProductItem on Product {
+  id
+  handle
+  title
+  featuredImage {
     id
-    handle
-    title
-    featuredImage {
-      id
-      altText
-      url
-      width
-      height
-    }
-    priceRange {
-      minVariantPrice {
-        ...MoneyProductItem
-      }
-      maxVariantPrice {
-        ...MoneyProductItem
+    altText
+    url
+    width
+    height
+  }
+  images(first: 10) {
+    edges {
+      node {
+        url
+        altText
+        width
+        height
       }
     }
   }
+  variants(first: 20) {
+    nodes {
+      id
+      image {
+        url
+        altText
+        width
+        height
+      }
+      selectedOptions {
+        name
+        value
+      }
+    }
+  }
+  options {
+    name
+    values
+  }
+  priceRange {
+    minVariantPrice {
+      ...MoneyProductItem
+    }
+    maxVariantPrice {
+      ...MoneyProductItem
+    }
+  }
+}
 `;
 
 // NOTE: https://shopify.dev/docs/api/storefront/2022-04/objects/collection

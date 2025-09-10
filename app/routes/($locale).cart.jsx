@@ -112,9 +112,11 @@ export default function Cart() {
   const cart = useLoaderData();
 
   return (
+     <div className='section-px my-10'>
     <div className="cart">
-      <h1>Cart</h1>
+      <h1 className='text-2xl mb-8'>Cart</h1>
       <CartMain layout="page" cart={cart} />
+    </div>
     </div>
   );
 }

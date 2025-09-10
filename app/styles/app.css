@@ -1,3 +1,4 @@
+
 :root {
   --aside-width: 400px;
   --cart-aside-summary-height-with-discount: 300px;
@@ -6,8 +7,25 @@
   --header-height: 64px;
   --color-dark: #000;
   --color-light: #fff;
+  --spacing: 4px;
+  --color-silk: #f3f3f1;
+  --color-dark: #1d1d1b;
+  --color-jet: #333;
+  --color-gray-web: #7d8080
 }
-
+body{
+  background-color: var(--color-silk);
+  color: var(--color-dark);
+}
+.bg-silk {
+    background-color: var(--color-silk);
+}
+.bg-jet {
+    background-color: var(--color-jet);
+}
+.text-gray-web {
+    color: var(--color-gray-web);
+}
 img {
   border-radius: 4px;
 }
@@ -46,7 +64,6 @@ aside {
 
 aside header {
   align-items: center;
-  border-bottom: 1px solid var(--color-dark);
   display: flex;
   height: var(--header-height);
   justify-content: space-between;
@@ -131,6 +148,7 @@ aside li {
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
+  z-index: 9999;
 }
 /* reveal aside */
 .overlay.expanded aside {
@@ -163,14 +181,7 @@ button.reset:hover:not(:has(> *)) {
 * --------------------------------------------------
 */
 .header {
-  align-items: center;
-  background: #fff;
-  display: flex;
   height: var(--header-height);
-  padding: 0 1rem;
-  position: sticky;
-  top: 0;
-  z-index: 1;
 }
 
 .header-menu-mobile-toggle {
@@ -191,7 +202,6 @@ button.reset:hover:not(:has(> *)) {
   @media (min-width: 45em) {
     display: flex;
     grid-gap: 1rem;
-    margin-left: 3rem;
   }
 }
 
@@ -250,11 +260,6 @@ button.reset:hover:not(:has(> *)) {
   max-height: calc(100vh - var(--cart-aside-summary-height-with-discount));
 }
 
-.cart-line {
-  display: flex;
-  padding: 0.75rem 0;
-}
-
 .cart-line img {
   height: 100%;
   display: block;
@@ -267,7 +272,6 @@ button.reset:hover:not(:has(> *)) {
 
 .cart-summary-aside {
   background: white;
-  border-top: 1px solid var(--color-dark);
   bottom: 0;
   padding-top: 0.75rem;
   position: absolute;
@@ -355,7 +359,7 @@ button.reset:hover:not(:has(> *)) {
 .featured-collection-image {
   aspect-ratio: 1 / 1;
   @media (min-width: 45em) {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 5;
   }
 }
 
@@ -383,12 +387,7 @@ button.reset:hover:not(:has(> *)) {
 * routes/collections._index.tsx
 * --------------------------------------------------
 */
-.collections-grid {
-  display: grid;
-  grid-gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(var(--grid-item-width), 1fr));
-  margin-bottom: 2rem;
-}
+
 
 .collection-item img {
   height: auto;
@@ -406,14 +405,6 @@ button.reset:hover:not(:has(> *)) {
     max-width: 600px;
   }
 }
-
-.products-grid {
-  display: grid;
-  grid-gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(var(--grid-item-width), 1fr));
-  margin-bottom: 2rem;
-}
-
 .product-item img {
   height: auto;
   width: 100%;
@@ -424,13 +415,7 @@ button.reset:hover:not(:has(> *)) {
 * routes/products.$handle.tsx
 * --------------------------------------------------
 */
-.product {
-  display: grid;
-  @media (min-width: 45em) {
-    grid-template-columns: 1fr 1fr;
-    grid-gap: 4rem;
-  }
-}
+
 
 .product h1 {
   margin-top: 0;
@@ -465,7 +450,6 @@ button.reset:hover:not(:has(> *)) {
 .product-options-item,
 .product-options-item:disabled {
   padding: 0.25rem 0.5rem;
-  background-color: transparent;
   font-size: 1rem;
   font-family: inherit;
 }
@@ -479,21 +463,19 @@ button.reset:hover:not(:has(> *)) {
 .product-option-label-swatch img {
   width: 100%;
 }
-
+.h-product-main{
+  height: calc(100vh - 5rem - 2.5rem);
+}
+.hiddenScroll {
+    scrollbar-width: none;
+}
 /*
 * --------------------------------------------------
 * routes/blog._index.tsx
 * --------------------------------------------------
 */
-.blog-grid {
-  display: grid;
-  grid-gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(var(--grid-item-width), 1fr));
-  margin-bottom: 2rem;
-}
 
 .blog-article-image {
-  aspect-ratio: 3/2;
   display: block;
 }
 
@@ -510,7 +492,9 @@ button.reset:hover:not(:has(> *)) {
   height: auto;
   width: 100%;
 }
-
+.article>p {
+    margin-bottom: 20px;
+}
 /*
 * --------------------------------------------------
 * routes/account
@@ -520,3 +504,51 @@ button.reset:hover:not(:has(> *)) {
 .account-logout {
   display: inline-block;
 }
+.product_card_list>.swiper-wrapper {
+    display: flex;
+    gap: 20px;
+}
+.section-px {
+    padding-inline: calc(var(--spacing)*3);
+}
+.swiper.overflow-visible {
+    overflow: visible;
+}
+.swiper-wrapper {
+    display: flex;
+}
+.rfm-initial-child-container {
+    display: flex;
+}
+.footer-svg path {
+    fill: #fff;
+} 
+.swiper {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease;
+}
+.swiper.swiper-initialized {
+  opacity: 1;
+  visibility: visible;
+}
+/* Tailwind example */
+.hidden-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hidden-scrollbar {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;     /* Firefox */
+}
+
+@media (min-width: 32em) {
+.section-px {
+    padding-inline: calc(var(--spacing)*8);
+}
+}
+@media (min-width: 48em) {
+.section-px {
+    padding-inline: calc(var(--spacing)*10);
+}
+}
+

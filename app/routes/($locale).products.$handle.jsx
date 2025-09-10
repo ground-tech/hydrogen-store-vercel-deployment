@@ -8,9 +8,15 @@ import {
   useSelectedOptionInUrlParam,
 } from '@shopify/hydrogen';
 import {ProductPrice} from '~/components/ProductPrice';
-import {ProductImage} from '~/components/ProductImage';
 import {ProductForm} from '~/components/ProductForm';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
+import { ProductGallery } from '~/components/ProductGallery';
+import Pdp_feature from '~/components/Pdp_feature';
+import Feature_metafield from '~/components/Feature_metafield';
+import MadeBy from '~/sections/MadeBy';
+import Meta_tabs from '~/components/Meta_tabs';
+import RelatedProducts from '~/components/RelatedProducts';
+
 
 /**
  * @type {MetaFunction<typeof loader>}
@@ -62,11 +68,19 @@ async function loadCriticalData({context, params, request}) {
     throw new Response(null, {status: 404});
   }
 
+  // ✅ Fetch related products
+  const {productRecommendations} = await storefront.query(
+    PRODUCT_RECOMMENDATIONS_QUERY,
+    {
+      variables: {productId: product.id},
+    },
+  );
   // The API handle might be localized, so redirect to the localized handle
   redirectIfHandleIsLocalized(request, {handle, data: product});
 
   return {
     product,
+    productRecommendations,
   };
 }
 
@@ -85,7 +99,7 @@ function loadDeferredData({context, params}) {
 
 export default function Product() {
   /** @type {LoaderReturnData} */
-  const {product} = useLoaderData();
+  const {product, productRecommendations} = useLoaderData();
 
   // Optimistically selects a variant with given available variant information
   const selectedVariant = useOptimisticVariant(
@@ -104,29 +118,77 @@ export default function Product() {
   });
 
   const {title, descriptionHtml} = product;
+  
+
+  // Step 1: Get selected color value
+const selectedColor = selectedVariant?.selectedOptions?.find(
+  (opt) => opt.name.toLowerCase() === 'color'
+)?.value?.toLowerCase();
+
+// Step 2: Get all images from product
+let galleryImages = product.images?.nodes || [];
+
+// Step 3: Check if altText exists in any image (for filtering)
+const hasAltText = galleryImages.some((img) => img.altText);
+
+// Step 4: If altText exists, filter by selectedColor
+if (hasAltText && selectedColor) {
+  galleryImages = galleryImages.filter((img) =>
+    img.altText?.toLowerCase().includes(selectedColor)
+  );
+}
+
+// Step 5: Move variant.featuredImage to first position if not already there
+const featuredImage = selectedVariant?.image;
+
+if (
+  featuredImage &&
+  !galleryImages.find((img) => img.id === featuredImage.id)
+) {
+  galleryImages.unshift(featuredImage);
+} else if (
+  featuredImage &&
+  galleryImages[0]?.id !== featuredImage.id
+) {
+  // Move featured image to first if it's in the list
+  galleryImages = [
+    featuredImage,
+    ...galleryImages.filter((img) => img.id !== featuredImage.id),
+  ];
+}
+
+// Fallback in case galleryImages is empty
+const imagesToShow = galleryImages.length > 0
+  ? galleryImages
+  : [product.images?.nodes[0]];
+
 
   return (
-    <div className="product">
-      <ProductImage image={selectedVariant?.image} />
-      <div className="product-main">
-        <h1>{title}</h1>
+    <div className="w-full">
+    <section className='mb-20 px-3 md:px-5 lg:mt-6'>
+    <div className="product md:grid md:grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[2fr_1fr] gap-4 lg:gap-16">
+    <div className='relative md:
+    md:flex w-full md:flex-col gap-5 lg:sticky lg:overflow-hidden'>
+           <ProductGallery images={imagesToShow} />
+  </div>
+      <div className="hiddenScroll sticky top-16 h-fit flex w-full flex-col gap-8 pt-8 md:max-w-md lg:pb-4">
+        <h1 className='text-3xl font-ppbold uppercase'>{title}</h1>
+        <div className='text-sm max-w-sm text-gray-web'>
+           <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
+        </div>
+         
         <ProductPrice
           price={selectedVariant?.price}
           compareAtPrice={selectedVariant?.compareAtPrice}
-        />
-        <br />
+          className="text-xl font-ppbold"
+          />
+     
         <ProductForm
           productOptions={productOptions}
           selectedVariant={selectedVariant}
         />
-        <br />
-        <br />
-        <p>
-          <strong>Description</strong>
-        </p>
-        <br />
-        <div dangerouslySetInnerHTML={{__html: descriptionHtml}} />
-        <br />
+        <Pdp_feature />
+      <div className='border-t'></div>
       </div>
       <Analytics.ProductView
         data={{
@@ -144,8 +206,64 @@ export default function Product() {
         }}
       />
     </div>
+   
+    </section>
+     <Feature_metafield product={product}/>
+      <Meta_tabs product={product} />
+       <RelatedProducts products={productRecommendations} />
+       <MadeBy />
+   
+    </div>
   );
 }
+
+
+const PRODUCT_RECOMMENDATIONS_QUERY = `#graphql
+  query productRecommendations($productId: ID!) {
+  productRecommendations(productId: $productId) {
+    id
+    title
+    handle
+    featuredImage {
+      url
+      altText
+    }
+    images(first: 2) {
+      edges {
+        node {
+          url
+          altText
+        }
+      }
+    }
+    priceRange {
+      minVariantPrice {
+        amount
+        currencyCode
+      }
+    }
+    variants(first: 20) {
+                nodes {
+                  id
+                  image {
+                    url
+                    altText
+                  }
+                  selectedOptions {
+                    name
+                    value
+                  }
+                }
+              }
+      options {
+      name
+      values
+    }
+  }
+}
+`;
+
+
 
 const PRODUCT_VARIANT_FRAGMENT = `#graphql
   fragment ProductVariant on ProductVariant {
@@ -184,6 +302,7 @@ const PRODUCT_VARIANT_FRAGMENT = `#graphql
   }
 `;
 
+
 const PRODUCT_FRAGMENT = `#graphql
   fragment Product on Product {
     id
@@ -192,6 +311,15 @@ const PRODUCT_FRAGMENT = `#graphql
     handle
     descriptionHtml
     description
+    images(first: 20) {
+      nodes {
+        id
+        url
+        altText
+        width
+        height
+      }
+    }
     encodedVariantExistence
     encodedVariantAvailability
     options {
@@ -204,26 +332,92 @@ const PRODUCT_FRAGMENT = `#graphql
         swatch {
           color
           image {
-            previewImage {
-              url
-            }
+            previewImage { url }
           }
         }
       }
     }
-    selectedOrFirstAvailableVariant(selectedOptions: $selectedOptions, ignoreUnknownOptions: true, caseInsensitiveMatch: true) {
+    selectedOrFirstAvailableVariant(
+      selectedOptions: $selectedOptions 
+      ignoreUnknownOptions: true 
+      caseInsensitiveMatch: true
+    ) {
       ...ProductVariant
     }
-    adjacentVariants (selectedOptions: $selectedOptions) {
+    adjacentVariants(selectedOptions: $selectedOptions) {
       ...ProductVariant
     }
     seo {
       description
       title
     }
+    
+    metafield(namespace: "custom", key: "color_content_blocks") {
+      references(first: 10) {
+        edges {
+          node {
+            ... on Metaobject {
+              id
+              type
+              handle
+              colorName: field(key: "color_name") { value }
+              contentBlocks: field(key: "content") {
+                references(first: 10) {
+                  edges {
+                    node {
+                      ... on Metaobject {
+                        id
+                        type
+                        handle
+                        title: field(key: "title") { value }
+                        description: field(key: "description") { value }
+                        images: field(key: "image") {
+                          references(first: 5) {
+                            edges {
+                              node {
+                                ... on MediaImage {
+                                  id
+                                  image {
+                                    url
+                                    altText
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+       metafields(identifiers: [
+      {namespace: "product_tabs", key: "fabric"},
+      {namespace: "product_tabs", key: "fabric_technology"},
+      {namespace: "product_tabs", key: "product_features"},
+      {namespace: "product_tabs", key: "size_guide"},
+      {namespace: "product_tabs", key: "sustainability"},
+      {namespace: "product_tabs", key: "composition_care"}
+    ]) {
+      key
+      value
+    }
   }
+
   ${PRODUCT_VARIANT_FRAGMENT}
 `;
+
+
+
+
+
+
+
 
 const PRODUCT_QUERY = `#graphql
   query Product(

@@ -8,7 +8,8 @@ import {Pagination} from '@shopify/hydrogen';
 export function PaginatedResourceSection({
   connection,
   children,
-  resourcesClassName,
+  resourcesClassName = '', // ✅ default empty
+  wrapperClassName = '',
 }) {
   return (
     <Pagination connection={connection}>
@@ -18,8 +19,8 @@ export function PaginatedResourceSection({
         );
 
         return (
-          <div>
-            <PreviousLink>
+          <div className={`flex mb-5 ${wrapperClassName}`}>
+            <PreviousLink className='flex justify-center w-full'>
               {isLoading ? 'Loading...' : <span>↑ Load previous</span>}
             </PreviousLink>
             {resourcesClassName ? (
@@ -27,7 +28,7 @@ export function PaginatedResourceSection({
             ) : (
               resourcesMarkup
             )}
-            <NextLink>
+            <NextLink className='flex justify-center w-full'>
               {isLoading ? 'Loading...' : <span>Load more ↓</span>}
             </NextLink>
           </div>

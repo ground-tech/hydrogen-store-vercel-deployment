@@ -222,10 +222,28 @@ export const HEADER_QUERY = `#graphql
 export const FOOTER_QUERY = `#graphql
   query Footer(
     $country: CountryCode
-    $footerMenuHandle: String!
     $language: LanguageCode
+    $footerMenu1: String!
+    $footerMenu2: String!
+    $footerMenu3: String!
+    $footerMenu4: String!
   ) @inContext(language: $language, country: $country) {
-    menu(handle: $footerMenuHandle) {
+    menu1: menu(handle: $footerMenu1) {
+     id
+      title
+      ...Menu
+    }
+    menu2: menu(handle: $footerMenu2) {
+      id
+      title
+      ...Menu
+    }
+    menu3: menu(handle: $footerMenu3) {
+      id
+      title
+      ...Menu
+    }
+    menu4: menu(handle: $footerMenu4) {
       ...Menu
     }
   }

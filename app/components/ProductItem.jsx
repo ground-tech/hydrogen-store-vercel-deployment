@@ -24,13 +24,14 @@ export function ProductItem({product, loading}) {
       {image && (
         <Image
           alt={image.altText || product.title}
-          aspectRatio="1/1"
+          aspectRatio="2/3"
+          className='aspect-auto'
           data={image}
           loading={loading}
           sizes="(min-width: 45em) 400px, 100vw"
         />
       )}
-      <h4>{product.title}</h4>
+      <h4 className='font-pprg'>{product.title}</h4>
       <small>
         <Money data={product.priceRange.minVariantPrice} />
       </small>

@@ -2,24 +2,64 @@ import {Suspense} from 'react';
 import {Await, NavLink, useAsyncValue} from 'react-router';
 import {useAnalytics, useOptimisticCart} from '@shopify/hydrogen';
 import {useAside} from '~/components/Aside';
+import { IoIosSearch } from "react-icons/io";
+import { BsCart2 } from "react-icons/bs";
+import { RiMenu2Fill } from "react-icons/ri";
 
 /**
  * @param {HeaderProps}
  */
 export function Header({header, isLoggedIn, cart, publicStoreDomain}) {
-  const {shop, menu} = header;
+  const { menu} = header;
   return (
-    <header className="header">
-      <NavLink prefetch="intent" to="/" style={activeLinkStyle} end>
-        <strong>{shop.name}</strong>
-      </NavLink>
+    <header className="header bg-silk sticky min-h-20 inset-0 top-0 z-[999] flex items-center md:px-4 border-b bg-silk">
+      <div className='section-px flex w-full h-full items-center justify-between gap-6'>
+       <div className="flex items-center justify-between h-16 md:hidden w-full">
+         <HeaderMenuMobileToggle />
+          <NavLink
+      prefetch="intent"
+      to="/"
+      className="absolute left-1/2 -translate-x-1/2 z-10"
+    >
+      <img
+        src="/images/logo.svg"
+        alt="Logo"
+        className="w-[150px] h-auto object-contain"
+      />
+    </NavLink>
+   <div className='flex gap-1.5'>
+      <SearchToggle />
+    <CartToggle cart={cart} />
+   </div>
+       </div>
+         <div className="hidden md:flex  w-full">
+      <div className='flex h-full w-full items-center justify-start gap-6'>
       <HeaderMenu
         menu={menu}
         viewport="desktop"
         primaryDomainUrl={header.shop.primaryDomain.url}
         publicStoreDomain={publicStoreDomain}
       />
+      </div>
+            <NavLink
+  prefetch="intent"
+  to="/"
+  style={activeLinkStyle}
+  end
+  className="flex items-center justify-center self-stretch px-2"
+>
+  <strong className="block w-[100px] md:w-[160px] flex-shrink-0">
+    <img
+      src="/images/logo.svg"
+      alt="Logo"
+      className="w-full h-auto object-contain"
+    />
+  </strong>
+</NavLink>
+       
       <HeaderCtas isLoggedIn={isLoggedIn} cart={cart} />
+      </div>
+      </div>
     </header>
   );
 }
@@ -38,22 +78,12 @@ export function HeaderMenu({
   viewport,
   publicStoreDomain,
 }) {
-  const className = `header-menu-${viewport}`;
+  const className = `header-menu-${viewport} h-[calc(80vh-5rem)] md:h-auto`;
   const {close} = useAside();
 
   return (
     <nav className={className} role="navigation">
-      {viewport === 'mobile' && (
-        <NavLink
-          end
-          onClick={close}
-          prefetch="intent"
-          style={activeLinkStyle}
-          to="/"
-        >
-          Home
-        </NavLink>
-      )}
+      
       {(menu || FALLBACK_HEADER_MENU).items.map((item) => {
         if (!item.url) return null;
 
@@ -66,7 +96,7 @@ export function HeaderMenu({
             : item.url;
         return (
           <NavLink
-            className="header-menu-item"
+            className="header-menu-item font-pprg text-3xl md:text-sm md:uppercase"
             end
             key={item.id}
             onClick={close}
@@ -87,9 +117,9 @@ export function HeaderMenu({
  */
 function HeaderCtas({isLoggedIn, cart}) {
   return (
-    <nav className="header-ctas" role="navigation">
+    <nav className="flex h-full w-full items-center justify-end gap-4 md:gap-6" role="navigation">
       <HeaderMenuMobileToggle />
-      <NavLink prefetch="intent" to="/account" style={activeLinkStyle}>
+      <NavLink prefetch="intent" to="/account" style={activeLinkStyle} className='font-pprg text-sm uppercase'>
         <Suspense fallback="Sign in">
           <Await resolve={isLoggedIn} errorElement="Sign in">
             {(isLoggedIn) => (isLoggedIn ? 'Account' : 'Sign in')}
@@ -109,7 +139,7 @@ function HeaderMenuMobileToggle() {
       className="header-menu-mobile-toggle reset"
       onClick={() => open('mobile')}
     >
-      <h3>☰</h3>
+      <h3><RiMenu2Fill size={24} /></h3>
     </button>
   );
 }
@@ -118,7 +148,7 @@ function SearchToggle() {
   const {open} = useAside();
   return (
     <button className="reset" onClick={() => open('search')}>
-      Search
+      <IoIosSearch  size={24}/>
     </button>
   );
 }
@@ -133,6 +163,7 @@ function CartBadge({count}) {
   return (
     <a
       href="/cart"
+      className='flex gap-1'
       onClick={(e) => {
         e.preventDefault();
         open('cart');
@@ -144,7 +175,7 @@ function CartBadge({count}) {
         });
       }}
     >
-      Cart {count === null ? <span>&nbsp;</span> : count}
+      <BsCart2 size={24} /> {count === null ? <span>&nbsp;</span> : count}
     </a>
   );
 }
@@ -218,7 +249,7 @@ const FALLBACK_HEADER_MENU = {
  */
 function activeLinkStyle({isActive, isPending}) {
   return {
-    fontWeight: isActive ? 'bold' : undefined,
+    fontWeight: isActive ? 'normal' : undefined,
     color: isPending ? 'grey' : 'black',
   };
 }

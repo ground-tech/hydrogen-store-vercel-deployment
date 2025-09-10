@@ -11,9 +11,10 @@ import {
 } from 'react-router';
 import favicon from '~/assets/favicon.svg';
 import {FOOTER_QUERY, HEADER_QUERY} from '~/lib/fragments';
-import resetStyles from '~/styles/reset.css?url';
+
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
+import fontStyles from '~/styles/fonts.css?url';
 import {PageLayout} from './components/PageLayout';
 
 /**
@@ -125,7 +126,10 @@ function loadDeferredData({context}) {
     .query(FOOTER_QUERY, {
       cache: storefront.CacheLong(),
       variables: {
-        footerMenuHandle: 'footer', // Adjust to your footer menu handle
+        footerMenu1: 'footer',
+        footerMenu2: 'about',
+        footerMenu3: 'support',
+        footerMenu4: 'footer-menu-4', // Adjust to your footer menu handle
       },
     })
     .catch((error) => {
@@ -154,8 +158,8 @@ export function Layout({children}) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
         <link rel="stylesheet" href={tailwindCss}></link>
-        <link rel="stylesheet" href={resetStyles}></link>
         <link rel="stylesheet" href={appStyles}></link>
+        <link rel="stylesheet" href={fontStyles}></link>
         <Meta />
         <Links />
       </head>

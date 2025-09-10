@@ -8,7 +8,7 @@ import {useAside} from './Aside';
  *   selectedVariant: ProductFragment['selectedOrFirstAvailableVariant'];
  * }}
  */
-export function ProductForm({productOptions, selectedVariant}) {
+export function ProductForm({productOptions, selectedVariant }) {
   const navigate = useNavigate();
   const {open} = useAside();
   return (
@@ -19,7 +19,7 @@ export function ProductForm({productOptions, selectedVariant}) {
 
         return (
           <div className="product-options" key={option.name}>
-            <h5>{option.name}</h5>
+            <h5 className='font-pprg mb-1.5 text-gray-web text-sm'>{option.name}</h5>
             <div className="product-options-grid">
               {option.optionValues.map((value) => {
                 const {
@@ -64,29 +64,28 @@ export function ProductForm({productOptions, selectedVariant}) {
                   // duplicated links
                   return (
                     <button
-                      type="button"
-                      className={`product-options-item${
-                        exists && !selected ? ' link' : ''
-                      }`}
-                      key={option.name + name}
-                      style={{
-                        border: selected
-                          ? '1px solid black'
-                          : '1px solid transparent',
-                        opacity: available ? 1 : 0.3,
-                      }}
-                      disabled={!exists}
-                      onClick={() => {
-                        if (!selected) {
-                          navigate(`?${variantUriQuery}`, {
-                            replace: true,
-                            preventScrollReset: true,
-                          });
-                        }
-                      }}
-                    >
-                      <ProductOptionSwatch swatch={swatch} name={name} />
-                    </button>
+                    type="button"
+                    key={option.name + name}
+                    disabled={!exists}
+                    onClick={() => {
+                      if (!selected) {
+                        navigate(`?${variantUriQuery}`, {
+                          replace: true,
+                          preventScrollReset: true,
+                        });
+                      }
+                    }}
+                    className={`
+                      flex items-center justify-center 
+                       text-sm font-medium
+                    ${swatch ? 'w-8 h-8 rounded-full p-0.5' : 'min-w-14 h-10 px-3 bg-white'}
+                    ${selected ? 'border-2 border-black' : 'border-0'}
+                    ${!available ? 'opacity-40 cursor-not-allowed' : 'hover:opacity-80'}
+                    `}
+                  >
+                    <ProductOptionSwatch swatch={swatch} name={name} />
+                  </button>
+
                   );
                 }
               })}
@@ -133,12 +132,12 @@ function ProductOptionSwatch({swatch, name}) {
   return (
     <div
       aria-label={name}
-      className="product-option-label-swatch"
+      className="w-full h-full rounded-full"
       style={{
         backgroundColor: color || 'transparent',
       }}
     >
-      {!!image && <img src={image} alt={name} />}
+      {!!image && <img src={image} alt={name} className="w-full h-full rounded-full object-cover p-0.5"/>}
     </div>
   );
 }

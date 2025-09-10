@@ -1,4 +1,5 @@
 import {createContext, useContext, useEffect, useState} from 'react';
+import { IoCloseOutline } from "react-icons/io5";
 
 /**
  * A side bar component with Overlay
@@ -44,10 +45,10 @@ export function Aside({children, heading, type}) {
     >
       <button className="close-outside" onClick={close} />
       <aside>
-        <header>
+        <header className='ddd'>
           <h3>{heading}</h3>
           <button className="close reset" onClick={close} aria-label="Close">
-            &times;
+           <IoCloseOutline  size={30}/>
           </button>
         </header>
         <main>{children}</main>
