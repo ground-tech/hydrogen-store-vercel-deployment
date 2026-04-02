@@ -9,7 +9,7 @@ import {
 } from '~/components/SearchFormPredictive';
 import {SearchResultsPredictive} from '~/components/SearchResultsPredictive';
 import { MobileDrawer } from './MobileDrawer';
-import { CartDrawer } from './cartDrawer';
+import { CartDrawer } from './CartDrawer';
 
 /**
  * @param {PageLayoutProps}
