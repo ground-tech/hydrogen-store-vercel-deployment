@@ -19,7 +19,7 @@ export default function HeroBanner({ heading, ctaText, ctaUrl, bgDesktop, bgMobi
         </div>
       </div>
 
-      <div className='absolute inset-0 overflow-clip'>
+      <div className='absolute inset-0 overflow-clip font'>
         <picture>
           {/* Mobile image (max-width: 640px) */}
           {bgMobile?.url && <source media="(max-width: 640px)" srcSet={bgMobile.url} />}
