@@ -9,7 +9,7 @@ import {ProductItem} from '~/components/ProductItemSlider';
  * @type {MetaFunction<typeof loader>}
  */
 export const meta = ({data}) => {
-  return [{title: `Hydrogen | ${data?.collection.title ?? ''} Collection`}];
+  return [{title: `MANORS | ${data?.collection.title ?? ''} Collection`}];
 };
 
 /**
